@@ -10,7 +10,9 @@
 
 ### Быстрый старт (готовая portable-сборка)
 
-1. Перейдите в раздел **[Releases](https://github.com/MihMenk/HydroOBS/releases/tag/v1.0.0)** и скачайте **`HydroOBS-v1.0.0-win64-portable.zip`** (~38.5 МБ).
+1. Перейдите в раздел **[Releases](https://github.com/MihMenk/HydroOBS/releases)** и выберите нужный вариант:
+   - **`HydroOBS-v1.1.0-win64-liquid-glass.zip`** — сборка со стилем **Liquid Glass** по умолчанию (тёмный обсидиан `#08090A`/`#121315`, стеклянные капсулы и нативная рамка Windows 11).
+   - **`HydroOBS-v1.1.0-win64-stock.zip`** (или `v1.0.0`) — классический стоковый интерфейс OBS (переписать на Rust + оптимизации без изменения дизайна).
 2. Распакуйте архив в любую удобную папку (например, `C:\HydroOBS`).
 3. Запустите **`Start HydroOBS.bat`** (или `bin\64bit\obs64.exe --portable`).
    - Программа запускается в **portable-режиме** и хранит настройки рядом в папке `config/`, не затрагивая обычный OBS, если он уже установлен в системе.
@@ -28,8 +30,8 @@
   - Отключены встроенный браузер Chromium/CEF (`ENABLE_BROWSER=OFF`), WebSocket, WebRTC, VST, VLC, Scripting и лишние локали (оставлены `en-US` и `ru-RU`).
   - Включены `/GL`, `/LTCG`, `/Gw` (`cmake/windows/compilerconfig.cmake`), AVX2 и профильная оптимизация MSVC PGO.
 - **Темы и брендинг:**
-  - По умолчанию используется стандартная тема OBS (`com.obsproject.Yami.Original`) с фирменной иконкой OBS-Rust.
-  - В `frontend/data/themes/Yami_LiquidGlass.ovt` добавлена экспериментальная заготовка темы **Liquid Glass**.
+  - По умолчанию активна тема **Liquid Glass** (`com.obsproject.Yami.LiquidGlass`, [Yami_LiquidGlass.ovt](frontend/data/themes/Yami_LiquidGlass.ovt)) с тёмным заголовком и рамкой Windows 11 DWM + фирменной иконкой OBS-Rust.
+  - Классическая тема OBS (`Default` / `com.obsproject.Yami.Original`) также доступна в настройках оформления и отдельным стоковым архивом в Releases.
 
 ### Сборка из исходников и тесты (Windows x64)
 
@@ -70,7 +72,9 @@ Ultra-lite Windows (`x64`) build of **OBS Studio 33.0.1** with hot `libobs` core
 
 ### Quick Start (Prebuilt Portable Release)
 
-1. Go to **[Releases](https://github.com/MihMenk/HydroOBS/releases/tag/v1.0.0)** and download **`HydroOBS-v1.0.0-win64-portable.zip`** (~38.5 MB).
+1. Go to **[Releases](https://github.com/MihMenk/HydroOBS/releases)** and pick an edition:
+   - **`HydroOBS-v1.1.0-win64-liquid-glass.zip`** — features the **Liquid Glass** theme by default (obsidian `#08090A`/`#121315`, specular capsule controls, and native Windows 11 dark frame).
+   - **`HydroOBS-v1.1.0-win64-stock.zip`** (or `v1.0.0`) — classic stock OBS Studio look with all Rust-core and performance optimizations.
 2. Extract the archive to any folder (e.g. `C:\HydroOBS`).
 3. Run **`Start HydroOBS.bat`** (or `bin\64bit\obs64.exe --portable`).
    - Runs in **portable mode**, storing configuration in a local `config/` directory alongside the binaries without modifying any existing system OBS installation.
@@ -88,8 +92,8 @@ Ultra-lite Windows (`x64`) build of **OBS Studio 33.0.1** with hot `libobs` core
   - Disables embedded Chromium/CEF (`ENABLE_BROWSER=OFF`), WebSocket, WebRTC, VST, VLC, Scripting, and unused locale `.ini` files (keeping `en-US` and `ru-RU`).
   - Enables `/GL`, `/LTCG`, `/Gw` (`cmake/windows/compilerconfig.cmake`), AVX2, and MSVC Profile-Guided Optimization (PGO).
 - **Branding & Themes:**
-  - Uses stock OBS default theme (`com.obsproject.Yami.Original`) paired with a custom OBS-Rust icon (`frontend/cmake/windows/*.ico`, `frontend/forms/images/obs.png`).
-  - Includes an experimental **Liquid Glass** theme draft in `frontend/data/themes/Yami_LiquidGlass.ovt`.
+  - Ships with **Liquid Glass** (`com.obsproject.Yami.LiquidGlass`, [Yami_LiquidGlass.ovt](frontend/data/themes/Yami_LiquidGlass.ovt)) as the default theme paired with a Windows 11 DWM dark obsidian frame and custom OBS-Rust icon.
+  - Classic stock OBS (`Default` / `com.obsproject.Yami.Original`) remains selectable under Appearance settings and as a dedicated Stock release archive.
 
 ### Building from Source & Testing (Windows x64)
 

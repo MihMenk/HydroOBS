@@ -386,6 +386,25 @@ HWND hwnd;
 void TaskbarOverlayInit()
 {
 	hwnd = (HWND)App()->GetMainWindow()->winId();
+
+	/* Enable Windows 11 dark Acrylic glass titlebar & subtle obsidian-glass border at zero CPU cost */
+	HMODULE dwm = GetModuleHandleW(L"dwmapi.dll");
+	if (!dwm)
+		dwm = LoadLibraryW(L"dwmapi.dll");
+	if (dwm && hwnd) {
+		typedef HRESULT(WINAPI *PFN_DwmSetWindowAttribute)(HWND, DWORD, LPCVOID, DWORD);
+		auto setAttr = (PFN_DwmSetWindowAttribute)GetProcAddress(dwm, "DwmSetWindowAttribute");
+		if (setAttr) {
+			BOOL dark = TRUE;
+			setAttr(hwnd, 20 /* DWMWA_USE_IMMERSIVE_DARK_MODE */, &dark, sizeof(dark));
+			DWORD corner = 2 /* DWMWCP_ROUND */;
+			setAttr(hwnd, 33 /* DWMWA_WINDOW_CORNER_PREFERENCE */, &corner, sizeof(corner));
+			COLORREF captionColor = RGB(8, 9, 10);
+			setAttr(hwnd, 35 /* DWMWA_CAPTION_COLOR */, &captionColor, sizeof(captionColor));
+			COLORREF borderColor = RGB(52, 55, 62);
+			setAttr(hwnd, 34 /* DWMWA_BORDER_COLOR */, &borderColor, sizeof(borderColor));
+		}
+	}
 }
 
 void TaskbarOverlaySetStatus(TaskbarOverlayStatus status)
