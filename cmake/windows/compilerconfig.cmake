@@ -58,6 +58,10 @@ endif()
 
 set(_obs_msvc_c_options /MP /Zc:__cplusplus /Zc:preprocessor)
 set(_obs_msvc_cpp_options /MP /Zc:__cplusplus /Zc:preprocessor)
+if(CMAKE_VS_PLATFORM_NAME STREQUAL "x64")
+  list(APPEND _obs_msvc_c_options "$<$<CONFIG:Release>:/arch:AVX2>")
+  list(APPEND _obs_msvc_cpp_options "$<$<CONFIG:Release>:/arch:AVX2>")
+endif()
 
 if(CMAKE_CXX_STANDARD GREATER_EQUAL 20)
   list(APPEND _obs_msvc_cpp_options /Zc:char8_t-)
@@ -73,6 +77,7 @@ add_compile_options(
   "$<$<COMPILE_LANG_AND_ID:C,Clang>:${_obs_clang_c_options}>"
   "$<$<COMPILE_LANG_AND_ID:CXX,Clang>:${_obs_clang_cxx_options}>"
   $<$<NOT:$<CONFIG:Debug>>:/Gy>
+  $<$<NOT:$<CONFIG:Debug>>:/Gw>
   $<$<NOT:$<CONFIG:Debug>>:/Oi>
 )
 

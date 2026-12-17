@@ -1,6 +1,11 @@
 #include "obs-nvenc.h"
 #include "nvenc-helpers.h"
 
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#endif
+
 #include <util/platform.h>
 #include <util/threading.h>
 #include <util/config-file.h>
@@ -287,17 +292,90 @@ static void read_codec_caps(config_t *config, enum codec_type codec, const char 
 	caps->uhq = config_get_bool(config, section, "uhq");
 }
 
+#ifdef _WIN32
+static bool nvenc_build_cache_stamp(const char *test_exe, struct dstr *stamp)
+{
+	wchar_t api_path[MAX_PATH] = {0};
+	WIN32_FILE_ATTRIBUTE_DATA api_attr = {0};
+	WIN32_FILE_ATTRIBUTE_DATA exe_attr = {0};
+	wchar_t *wtest = NULL;
+
+	if (!nvenc_lib || !test_exe)
+		return false;
+
+	if (!GetModuleFileNameW((HMODULE)nvenc_lib, api_path, MAX_PATH))
+		return false;
+	if (!GetFileAttributesExW(api_path, GetFileExInfoStandard, &api_attr))
+		return false;
+
+	if (!os_utf8_to_wcs_ptr(test_exe, 0, &wtest) || !wtest)
+		return false;
+	bool ok = GetFileAttributesExW(wtest, GetFileExInfoStandard, &exe_attr) != 0;
+	bfree(wtest);
+	if (!ok)
+		return false;
+
+	uint64_t api_mtime = ((uint64_t)api_attr.ftLastWriteTime.dwHighDateTime << 32) |
+			     api_attr.ftLastWriteTime.dwLowDateTime;
+	uint64_t exe_mtime = ((uint64_t)exe_attr.ftLastWriteTime.dwHighDateTime << 32) |
+			     exe_attr.ftLastWriteTime.dwLowDateTime;
+
+	dstr_printf(stamp, "%lu:%llu:%lu:%llu", (unsigned long)api_attr.nFileSizeLow,
+		    (unsigned long long)api_mtime, (unsigned long)exe_attr.nFileSizeLow,
+		    (unsigned long long)exe_mtime);
+	return !dstr_is_empty(stamp);
+}
+#endif
+
+static void nvenc_populate_from_config(config_t *config, bool cached)
+{
+	num_devices = (int)config_get_int(config, "general", "nvenc_devices");
+	read_codec_caps(config, CODEC_H264, "h264");
+	read_codec_caps(config, CODEC_HEVC, "hevc");
+	read_codec_caps(config, CODEC_AV1, "av1");
+
+	const char *nvenc_ver = config_get_string(config, "general", "nvenc_ver");
+	const char *cuda_ver = config_get_string(config, "general", "cuda_ver");
+	const char *driver_ver = config_get_string(config, "general", "driver_ver");
+	if (driver_ver)
+		sscanf(driver_ver, "%d.%d", &driver_version_major, &driver_version_minor);
+
+	blog(LOG_INFO,
+	     "[obs-nvenc] NVENC version: %d.%d (compiled) / %s (driver), "
+	     "CUDA driver version: %s, AV1 supported: %s%s",
+	     NVCODEC_CONFIGURED_VERSION >> 4, NVCODEC_CONFIGURED_VERSION & 0xf,
+	     nvenc_ver ? nvenc_ver : "unknown", cuda_ver ? cuda_ver : "unknown",
+	     codec_supported[CODEC_AV1] ? "true" : "false", cached ? " (cached)" : "");
+}
+
 static bool nvenc_check(void)
 {
 #ifdef _WIN32
 	char *test_exe = os_get_executable_path_ptr("obs-nvenc-test.exe");
+	struct dstr cache_stamp = {0};
+	char *cache_path = obs_module_config_path("nvenc_caps_cache.ini");
+	bool has_stamp = nvenc_build_cache_stamp(test_exe, &cache_stamp);
 #else
 	char *test_exe = os_get_executable_path_ptr("obs-nvenc-test");
 #endif
-	os_process_args_t *args;
+	os_process_args_t *args = NULL;
 	struct dstr caps_str = {0};
 	config_t *config = NULL;
 	bool success = false;
+
+#ifdef _WIN32
+	if (has_stamp && cache_path && config_open(&config, cache_path, CONFIG_OPEN_EXISTING) == CONFIG_SUCCESS) {
+		const char *saved_stamp = config_get_string(config, "cache_meta", "stamp");
+		if (saved_stamp && strcmp(saved_stamp, cache_stamp.array) == 0 &&
+		    config_get_bool(config, "general", "nvenc_supported")) {
+			nvenc_populate_from_config(config, true);
+			success = true;
+			goto fail;
+		}
+		config_close(config);
+		config = NULL;
+	}
+#endif
 
 	args = os_process_args_create(test_exe);
 
@@ -337,28 +415,29 @@ static bool nvenc_check(void)
 		goto fail;
 	}
 
-	num_devices = (int)config_get_int(config, "general", "nvenc_devices");
-	read_codec_caps(config, CODEC_H264, "h264");
-	read_codec_caps(config, CODEC_HEVC, "hevc");
-	read_codec_caps(config, CODEC_AV1, "av1");
+	nvenc_populate_from_config(config, false);
 
-	const char *nvenc_ver = config_get_string(config, "general", "nvenc_ver");
-	const char *cuda_ver = config_get_string(config, "general", "cuda_ver");
-	const char *driver_ver = config_get_string(config, "general", "driver_ver");
-	/* Parse out major/minor for some brokenness checks  */
-	sscanf(driver_ver, "%d.%d", &driver_version_major, &driver_version_minor);
-
-	blog(LOG_INFO,
-	     "[obs-nvenc] NVENC version: %d.%d (compiled) / %s (driver), "
-	     "CUDA driver version: %s, AV1 supported: %s",
-	     NVCODEC_CONFIGURED_VERSION >> 4, NVCODEC_CONFIGURED_VERSION & 0xf, nvenc_ver, cuda_ver,
-	     codec_supported[CODEC_AV1] ? "true" : "false");
+#ifdef _WIN32
+	if (has_stamp && cache_path) {
+		char *cache_dir = obs_module_config_path("");
+		if (cache_dir) {
+			os_mkdirs(cache_dir);
+			bfree(cache_dir);
+		}
+		dstr_catf(&caps_str, "\n[cache_meta]\nstamp=%s\n", cache_stamp.array);
+		os_quick_write_utf8_file_safe(cache_path, caps_str.array, caps_str.len, false, "tmp", NULL);
+	}
+#endif
 
 fail:
 	if (config)
 		config_close(config);
 
 	bfree(test_exe);
+#ifdef _WIN32
+	bfree(cache_path);
+	dstr_free(&cache_stamp);
+#endif
 	dstr_free(&caps_str);
 	os_process_args_destroy(args);
 
