@@ -5,6 +5,7 @@
 #include <QMutex>
 #include <QPixmap>
 #include <QWidget>
+#include <atomic>
 
 #define FADER_PRECISION 4096.0
 
@@ -58,6 +59,8 @@ private:
 	inline void resetLevels();
 	inline void doLayout();
 	inline bool detectIdle(uint64_t ts);
+	inline int activeChannelCount() const;
+	inline void calculateBallisticsLocked(uint64_t ts, qreal timeSinceLastRedraw = 0.0);
 	inline void calculateBallistics(uint64_t ts, qreal timeSinceLastRedraw = 0.0);
 	inline void calculateBallisticsForChannel(int channelNr, uint64_t ts, qreal timeSinceLastRedraw);
 
@@ -135,6 +138,7 @@ private:
 	bool hidden{false};
 	bool muted{false};
 	bool useDisabledColors{false};
+	std::atomic<bool> needsRedraw{true};
 
 public:
 	explicit VolumeMeter(QWidget *parent = nullptr, obs_source_t *source = nullptr);

@@ -173,31 +173,8 @@ void OBSBasic::ShowWhatsNew(const QString &url)
 
 void OBSBasic::TimedCheckForUpdates()
 {
-	if (App()->IsUpdaterDisabled()) {
-		return;
-	}
-	if (!config_get_bool(App()->GetAppConfig(), "General", "EnableAutoUpdates")) {
-		return;
-	}
-
-#if defined(ENABLE_SPARKLE_UPDATER)
-	CheckForUpdates(false);
-#elif _WIN32
-	long long lastUpdate = config_get_int(App()->GetAppConfig(), "General", "LastUpdateCheck");
-	uint32_t lastVersion = config_get_int(App()->GetAppConfig(), "General", "LastVersion");
-
-	if (lastVersion < LIBOBS_API_VER) {
-		lastUpdate = 0;
-		config_set_int(App()->GetAppConfig(), "General", "LastUpdateCheck", 0);
-	}
-
-	long long t = (long long)time(nullptr);
-	long long secs = t - lastUpdate;
-
-	if (secs > UPDATE_CHECK_INTERVAL) {
-		CheckForUpdates(false);
-	}
-#endif
+	/* Disabled in HydroOBS so upstream updater does not overwrite Rust-ported binaries */
+	return;
 }
 
 void OBSBasic::CheckForUpdates(bool manualUpdate)

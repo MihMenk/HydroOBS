@@ -62,7 +62,7 @@ pub type ObsSourceAudioCaptureFn = unsafe extern "C" fn(
 #[cfg(not(test))]
 unsafe extern "C" {
     fn obs_get_audio_info(oai: *mut ObsAudioInfo) -> bool;
-    fn obs_source_get_signal_handler(source: *const ObsSource) -> *mut SignalHandler;
+    fn obs_source_get_signal_handler(source: *const ObsSource) -> *mut c_void;
     fn obs_source_get_volume(source: *const ObsSource) -> f32;
     fn obs_source_set_volume(source: *mut ObsSource, volume: f32);
     fn obs_source_get_speaker_layout(source: *mut ObsSource) -> SpeakerLayout;
@@ -94,7 +94,7 @@ mod test_shims {
         }
         true
     }
-    pub(super) unsafe fn obs_source_get_signal_handler(_: *const ObsSource) -> *mut SignalHandler {
+    pub(super) unsafe fn obs_source_get_signal_handler(_: *const ObsSource) -> *mut c_void {
         core::ptr::null_mut()
     }
     pub(super) unsafe fn obs_source_get_volume(_: *const ObsSource) -> f32 {
@@ -726,7 +726,7 @@ pub unsafe extern "C" fn obs_fader_attach_source(
     }
     unsafe { obs_fader_detach_source(fader) };
 
-    let sh = unsafe { obs_source_get_signal_handler(source) };
+    let sh = unsafe { obs_source_get_signal_handler(source) }.cast::<SignalHandler>();
     if !sh.is_null() {
         unsafe {
             signal_handler_connect(
@@ -766,7 +766,7 @@ pub unsafe extern "C" fn obs_fader_detach_source(fader: *mut ObsFader) {
     if source.is_null() {
         return;
     }
-    let sh = unsafe { obs_source_get_signal_handler(source) };
+    let sh = unsafe { obs_source_get_signal_handler(source) }.cast::<SignalHandler>();
     if !sh.is_null() {
         unsafe {
             signal_handler_disconnect(
@@ -858,7 +858,7 @@ pub unsafe extern "C" fn obs_volmeter_attach_source(
     }
     unsafe { obs_volmeter_detach_source(volmeter) };
 
-    let sh = unsafe { obs_source_get_signal_handler(source) };
+    let sh = unsafe { obs_source_get_signal_handler(source) }.cast::<SignalHandler>();
     if !sh.is_null() {
         unsafe {
             signal_handler_connect(
@@ -905,7 +905,7 @@ pub unsafe extern "C" fn obs_volmeter_detach_source(volmeter: *mut ObsVolmeter) 
     if source.is_null() {
         return;
     }
-    let sh = unsafe { obs_source_get_signal_handler(source) };
+    let sh = unsafe { obs_source_get_signal_handler(source) }.cast::<SignalHandler>();
     if !sh.is_null() {
         unsafe {
             signal_handler_disconnect(

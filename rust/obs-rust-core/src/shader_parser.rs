@@ -6,10 +6,14 @@
 use core::ffi::{CStr, c_char, c_int, c_long};
 
 use crate::bmem::{bfree, bmalloc, bmemdup, brealloc};
-use crate::cf_lexer::{CfToken, CfTokenType, DArray, cf_lexer_free, cf_lexer_init, cf_lexer_lex, cf_preprocess, cf_preprocessor_free, cf_preprocessor_init};
+use crate::cf_lexer::{CfToken, CfTokenType, DArray, cf_lexer_lex, cf_preprocess};
+#[cfg(test)]
+use crate::cf_lexer::{cf_lexer_free, cf_lexer_init, cf_preprocessor_free, cf_preprocessor_init};
 use crate::cf_parser::{CfParser, cf_adderror, cf_pass_pair};
 use crate::dstr::astrcmpi;
-use crate::lexer::{ErrorDArray, LEX_ERROR, LEX_WARNING, Lexer, Strref, error_data_add, strref_cmp, valid_int_str};
+use crate::lexer::{LEX_ERROR, LEX_WARNING, Strref, error_data_add, strref_cmp, valid_int_str};
+#[cfg(test)]
+use crate::lexer::{ErrorDArray, Lexer};
 
 const PARSE_SUCCESS: c_int = 0;
 const PARSE_CONTINUE: c_int = -1;

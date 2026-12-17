@@ -80,10 +80,12 @@ void ep_free(struct effect_parser *ep)
 
 static inline struct ep_func *ep_getfunc(struct effect_parser *ep, const char *name)
 {
-	size_t i;
-	for (i = 0; i < ep->funcs.num; i++) {
-		if (strcmp(name, ep->funcs.array[i].name) == 0)
-			return ep->funcs.array + i;
+	const size_t len = strlen(name);
+	const uint32_t h = ep_fnv1a_n(name, len);
+	for (size_t i = 0; i < ep->funcs.num; i++) {
+		struct ep_func *f = ep->funcs.array + i;
+		if (f->name_hash == h && f->name_len == len && memcmp(name, f->name, len) == 0)
+			return f;
 	}
 
 	return NULL;
@@ -91,10 +93,12 @@ static inline struct ep_func *ep_getfunc(struct effect_parser *ep, const char *n
 
 static inline struct ep_struct *ep_getstruct(struct effect_parser *ep, const char *name)
 {
-	size_t i;
-	for (i = 0; i < ep->structs.num; i++) {
-		if (strcmp(name, ep->structs.array[i].name) == 0)
-			return ep->structs.array + i;
+	const size_t len = strlen(name);
+	const uint32_t h = ep_fnv1a_n(name, len);
+	for (size_t i = 0; i < ep->structs.num; i++) {
+		struct ep_struct *s = ep->structs.array + i;
+		if (s->name_hash == h && s->name_len == len && memcmp(name, s->name, len) == 0)
+			return s;
 	}
 
 	return NULL;
@@ -102,10 +106,12 @@ static inline struct ep_struct *ep_getstruct(struct effect_parser *ep, const cha
 
 static inline struct ep_sampler *ep_getsampler(struct effect_parser *ep, const char *name)
 {
-	size_t i;
-	for (i = 0; i < ep->samplers.num; i++) {
-		if (strcmp(name, ep->samplers.array[i].name) == 0)
-			return ep->samplers.array + i;
+	const size_t len = strlen(name);
+	const uint32_t h = ep_fnv1a_n(name, len);
+	for (size_t i = 0; i < ep->samplers.num; i++) {
+		struct ep_sampler *s = ep->samplers.array + i;
+		if (s->name_hash == h && s->name_len == len && memcmp(name, s->name, len) == 0)
+			return s;
 	}
 
 	return NULL;
@@ -113,10 +119,12 @@ static inline struct ep_sampler *ep_getsampler(struct effect_parser *ep, const c
 
 static inline struct ep_param *ep_getparam(struct effect_parser *ep, const char *name)
 {
-	size_t i;
-	for (i = 0; i < ep->params.num; i++) {
-		if (strcmp(name, ep->params.array[i].name) == 0)
-			return ep->params.array + i;
+	const size_t len = strlen(name);
+	const uint32_t h = ep_fnv1a_n(name, len);
+	for (size_t i = 0; i < ep->params.num; i++) {
+		struct ep_param *p = ep->params.array + i;
+		if (p->name_hash == h && p->name_len == len && memcmp(name, p->name, len) == 0)
+			return p;
 	}
 
 	return NULL;
@@ -124,10 +132,12 @@ static inline struct ep_param *ep_getparam(struct effect_parser *ep, const char 
 
 static inline struct ep_param *ep_getannotation(struct ep_param *param, const char *name)
 {
-	size_t i;
-	for (i = 0; i < param->annotations.num; i++) {
-		if (strcmp(name, param->annotations.array[i].name) == 0)
-			return param->annotations.array + i;
+	const size_t len = strlen(name);
+	const uint32_t h = ep_fnv1a_n(name, len);
+	for (size_t i = 0; i < param->annotations.num; i++) {
+		struct ep_param *a = param->annotations.array + i;
+		if (a->name_hash == h && a->name_len == len && memcmp(name, a->name, len) == 0)
+			return a;
 	}
 
 	return NULL;
@@ -135,10 +145,12 @@ static inline struct ep_param *ep_getannotation(struct ep_param *param, const ch
 
 static inline struct ep_func *ep_getfunc_strref(struct effect_parser *ep, const struct strref *ref)
 {
-	size_t i;
-	for (i = 0; i < ep->funcs.num; i++) {
-		if (strref_cmp(ref, ep->funcs.array[i].name) == 0)
-			return ep->funcs.array + i;
+	const size_t len = ref->len;
+	const uint32_t h = ep_fnv1a_n(ref->array, len);
+	for (size_t i = 0; i < ep->funcs.num; i++) {
+		struct ep_func *f = ep->funcs.array + i;
+		if (f->name_hash == h && f->name_len == len && memcmp(ref->array, f->name, len) == 0)
+			return f;
 	}
 
 	return NULL;
@@ -146,10 +158,12 @@ static inline struct ep_func *ep_getfunc_strref(struct effect_parser *ep, const 
 
 static inline struct ep_struct *ep_getstruct_strref(struct effect_parser *ep, const struct strref *ref)
 {
-	size_t i;
-	for (i = 0; i < ep->structs.num; i++) {
-		if (strref_cmp(ref, ep->structs.array[i].name) == 0)
-			return ep->structs.array + i;
+	const size_t len = ref->len;
+	const uint32_t h = ep_fnv1a_n(ref->array, len);
+	for (size_t i = 0; i < ep->structs.num; i++) {
+		struct ep_struct *s = ep->structs.array + i;
+		if (s->name_hash == h && s->name_len == len && memcmp(ref->array, s->name, len) == 0)
+			return s;
 	}
 
 	return NULL;
@@ -157,10 +171,12 @@ static inline struct ep_struct *ep_getstruct_strref(struct effect_parser *ep, co
 
 static inline struct ep_sampler *ep_getsampler_strref(struct effect_parser *ep, const struct strref *ref)
 {
-	size_t i;
-	for (i = 0; i < ep->samplers.num; i++) {
-		if (strref_cmp(ref, ep->samplers.array[i].name) == 0)
-			return ep->samplers.array + i;
+	const size_t len = ref->len;
+	const uint32_t h = ep_fnv1a_n(ref->array, len);
+	for (size_t i = 0; i < ep->samplers.num; i++) {
+		struct ep_sampler *s = ep->samplers.array + i;
+		if (s->name_hash == h && s->name_len == len && memcmp(ref->array, s->name, len) == 0)
+			return s;
 	}
 
 	return NULL;
@@ -168,10 +184,12 @@ static inline struct ep_sampler *ep_getsampler_strref(struct effect_parser *ep, 
 
 static inline struct ep_param *ep_getparam_strref(struct effect_parser *ep, const struct strref *ref)
 {
-	size_t i;
-	for (i = 0; i < ep->params.num; i++) {
-		if (strref_cmp(ref, ep->params.array[i].name) == 0)
-			return ep->params.array + i;
+	const size_t len = ref->len;
+	const uint32_t h = ep_fnv1a_n(ref->array, len);
+	for (size_t i = 0; i < ep->params.num; i++) {
+		struct ep_param *p = ep->params.array + i;
+		if (p->name_hash == h && p->name_len == len && memcmp(ref->array, p->name, len) == 0)
+			return p;
 	}
 
 	return NULL;
@@ -258,6 +276,7 @@ static void ep_parse_struct(struct effect_parser *ep)
 
 	if (cf_next_name(&ep->cfp, &eps.name, "name", ";") != PARSE_SUCCESS)
 		goto error;
+	ep_update_name_hash(&eps.name_hash, &eps.name_len, eps.name);
 	if (cf_next_token_should_be(&ep->cfp, "{", ";", NULL) != PARSE_SUCCESS)
 		goto error;
 
@@ -349,6 +368,7 @@ static inline int ep_parse_param_annotation_var(struct effect_parser *ep, struct
 
 	bfree(var->name);
 	cf_copy_token(&ep->cfp, &var->name);
+	ep_update_name_hash(&var->name_hash, &var->name_len, var->name);
 
 	/* -------------------------------------- */
 	/* variable mapping if any (POSITION, TEXCOORD, etc) */
@@ -633,6 +653,7 @@ static void ep_parse_sampler_state(struct effect_parser *ep)
 
 	if (cf_next_name(&ep->cfp, &eps.name, "name", ";") != PARSE_SUCCESS)
 		goto error;
+	ep_update_name_hash(&eps.name_hash, &eps.name_len, eps.name);
 	if (cf_next_token_should_be(&ep->cfp, "{", ";", NULL) != PARSE_SUCCESS)
 		goto error;
 

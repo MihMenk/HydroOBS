@@ -63,8 +63,32 @@ static inline void ep_var_free(struct ep_var *epv)
 /* ------------------------------------------------------------------------- */
 /* effect parser param data */
 
+static inline uint32_t ep_fnv1a_n(const char *s, size_t len)
+{
+	uint32_t h = 2166136261u;
+	for (size_t i = 0; i < len; i++) {
+		h ^= (uint8_t)s[i];
+		h *= 16777619u;
+	}
+	return h;
+}
+
+static inline void ep_update_name_hash(uint32_t *out_hash, size_t *out_len, const char *name)
+{
+	if (name) {
+		size_t len = strlen(name);
+		*out_len = len;
+		*out_hash = ep_fnv1a_n(name, len);
+	} else {
+		*out_len = 0;
+		*out_hash = 0;
+	}
+}
+
 struct ep_param {
 	char *type, *name;
+	uint32_t name_hash;
+	size_t name_len;
 	DARRAY(uint8_t) default_val;
 	DARRAY(char *) properties;
 	struct gs_effect_param *param;
@@ -78,6 +102,7 @@ static inline void ep_param_init(struct ep_param *epp, char *type, char *name, b
 {
 	epp->type = type;
 	epp->name = name;
+	ep_update_name_hash(&epp->name_hash, &epp->name_len, name);
 	epp->is_property = is_property;
 	epp->is_const = is_const;
 	epp->is_uniform = is_uniform;
@@ -107,6 +132,8 @@ static inline void ep_param_free(struct ep_param *epp)
 
 struct ep_struct {
 	char *name;
+	uint32_t name_hash;
+	size_t name_len;
 	ep_var_array_t vars; /* struct ep_var */
 	bool written;
 };
@@ -139,6 +166,8 @@ static inline void ep_struct_free(struct ep_struct *eps)
 
 struct ep_sampler {
 	char *name;
+	uint32_t name_hash;
+	size_t name_len;
 	DARRAY(char *) states;
 	DARRAY(char *) values;
 
@@ -215,6 +244,8 @@ static inline void ep_technique_free(struct ep_technique *ept)
 
 struct ep_func {
 	char *name, *ret_type, *mapping;
+	uint32_t name_hash;
+	size_t name_len;
 	struct dstr contents;
 	ep_var_array_t param_vars;
 	DARRAY(char *) func_deps;
@@ -229,6 +260,7 @@ static inline void ep_func_init(struct ep_func *epf, char *ret_type, char *name)
 	memset(epf, 0, sizeof(struct ep_func));
 	epf->name = name;
 	epf->ret_type = ret_type;
+	ep_update_name_hash(&epf->name_hash, &epf->name_len, name);
 }
 
 static inline void ep_func_free(struct ep_func *epf)

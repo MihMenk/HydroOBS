@@ -338,8 +338,9 @@ VolumeMeter::VolumeMeter(QWidget *parent, obs_source_t *source)
 	connect(updateTimer, &QTimer::timeout, this, [this]() {
 		if (needLayoutChange()) {
 			doLayout();
+			needsRedraw.store(true, std::memory_order_release);
 			update();
-		} else {
+		} else if (needsRedraw.load(std::memory_order_acquire)) {
 			update(getBarRect());
 		}
 	});
@@ -382,8 +383,8 @@ void VolumeMeter::setLevels(const float magnitude[MAX_AUDIO_CHANNELS], const flo
 
 	// In case there are more updates then redraws we must make sure
 	// that the ballistics of peak and hold are recalculated.
-	locker.unlock();
-	calculateBallistics(ts);
+	calculateBallisticsLocked(ts, 0.0);
+	needsRedraw.store(true, std::memory_order_release);
 }
 
 void VolumeMeter::obsVolMeterChanged(void *data, const float magnitude[MAX_AUDIO_CHANNELS],
@@ -449,6 +450,7 @@ void VolumeMeter::setUseDisabledColors(bool enable)
 
 	bool forceUpdate = true;
 	updateBackgroundCache(forceUpdate);
+	needsRedraw.store(true, std::memory_order_release);
 }
 
 void VolumeMeter::setMuted(bool mute)
@@ -458,6 +460,8 @@ void VolumeMeter::setMuted(bool mute)
 	}
 
 	muted = mute;
+	needsRedraw.store(true, std::memory_order_release);
+	update(getBarRect());
 }
 
 void VolumeMeter::refreshColors()
@@ -573,13 +577,24 @@ inline void VolumeMeter::calculateBallisticsForChannel(int channelNr, uint64_t t
 	}
 }
 
+inline int VolumeMeter::activeChannelCount() const
+{
+	const int vis = std::clamp(displayNrAudioChannels, 1, MAX_AUDIO_CHANNELS);
+	return (vis == 1 && channels > 2) ? 3 : vis;
+}
+
+inline void VolumeMeter::calculateBallisticsLocked(uint64_t ts, qreal timeSinceLastRedraw)
+{
+	const int count = activeChannelCount();
+	for (int channelNr = 0; channelNr < count; channelNr++) {
+		calculateBallisticsForChannel(channelNr, ts, timeSinceLastRedraw);
+	}
+}
+
 inline void VolumeMeter::calculateBallistics(uint64_t ts, qreal timeSinceLastRedraw)
 {
 	QMutexLocker locker(&dataMutex);
-
-	for (int channelNr = 0; channelNr < MAX_AUDIO_CHANNELS; channelNr++) {
-		calculateBallisticsForChannel(channelNr, ts, timeSinceLastRedraw);
-	}
+	calculateBallisticsLocked(ts, timeSinceLastRedraw);
 }
 
 QColor VolumeMeter::getPeakColor(float peakHold)
@@ -744,10 +759,30 @@ inline int VolumeMeter::convertToInt(float number)
 
 void VolumeMeter::paintEvent(QPaintEvent *)
 {
-	uint64_t ts = os_gettime_ns();
-	qreal timeSinceLastRedraw = (ts - lastRedrawTime) * 0.000000001;
-	calculateBallistics(ts, timeSinceLastRedraw);
-	bool idle = detectIdle(ts);
+	const uint64_t ts = os_gettime_ns();
+	const qreal timeSinceLastRedraw = (ts - lastRedrawTime) * 0.000000001;
+
+	float snapPeak[MAX_AUDIO_CHANNELS];
+	float snapPeakHold[MAX_AUDIO_CHANNELS];
+	float snapInputPeakHold[MAX_AUDIO_CHANNELS];
+	float snapMagnitude[MAX_AUDIO_CHANNELS];
+
+	const int count = std::min(displayNrAudioChannels, MAX_AUDIO_CHANNELS);
+	bool idle = false;
+	{
+		QMutexLocker locker(&dataMutex);
+		idle = detectIdle(ts);
+		if (!idle) {
+			calculateBallisticsLocked(ts, timeSinceLastRedraw);
+		}
+		for (int channelNr = 0; channelNr < count; channelNr++) {
+			const int fixed = (count == 1 && channels > 2) ? 2 : channelNr;
+			snapPeak[channelNr] = displayPeak[fixed];
+			snapPeakHold[channelNr] = displayPeakHold[fixed];
+			snapInputPeakHold[channelNr] = displayInputPeakHold[fixed];
+			snapMagnitude[channelNr] = displayMagnitude[fixed];
+		}
+	}
 
 	QPainter painter(this);
 
@@ -773,18 +808,10 @@ void VolumeMeter::paintEvent(QPaintEvent *)
 	int nominalLength = warningPosition;
 	int warningLength = nominalLength + (errorPosition - warningPosition);
 
-	for (int channelNr = 0; channelNr < displayNrAudioChannels; channelNr++) {
-		int channelNrFixed = (displayNrAudioChannels == 1 && channels > 2) ? 2 : channelNr;
-
-		QMutexLocker locker(&dataMutex);
-		float peak = displayPeak[channelNrFixed];
-		float peakHold = displayPeakHold[channelNrFixed];
-		float magnitude = displayMagnitude[channelNrFixed];
-
-		int peakPosition = meterLength - convertToInt(peak * scale);
-		int peakHoldPosition = meterLength - convertToInt(peakHold * scale);
-		int magnitudePosition = meterLength - convertToInt(magnitude * scale);
-		locker.unlock();
+	for (int channelNr = 0; channelNr < count; channelNr++) {
+		int peakPosition = meterLength - convertToInt(snapPeak[channelNr] * scale);
+		int peakHoldPosition = meterLength - convertToInt(snapPeakHold[channelNr] * scale);
+		int magnitudePosition = meterLength - convertToInt(snapMagnitude[channelNr] * scale);
 
 		if (clipping) {
 			peakPosition = meterLength;
@@ -803,7 +830,13 @@ void VolumeMeter::paintEvent(QPaintEvent *)
 		// Draw audio meter peak bars
 		if (peakPosition >= clipPosition) {
 			if (!clipping) {
-				QTimer::singleShot(CLIP_FLASH_DURATION_MS, this, [&]() { clipping = false; });
+				QPointer<VolumeMeter> guard(this);
+				QTimer::singleShot(CLIP_FLASH_DURATION_MS, this, [guard]() {
+					if (guard) {
+						guard->clipping = false;
+						guard->needsRedraw.store(true, std::memory_order_release);
+					}
+				});
 				clipping = true;
 			}
 
@@ -856,14 +889,17 @@ void VolumeMeter::paintEvent(QPaintEvent *)
 		// Draw audio input indicator
 		if (vertical) {
 			painter.fillRect(channelOffset, rect().height(), meterThickness, -INDICATOR_THICKNESS,
-					 getPeakColor(displayInputPeakHold[channelNrFixed]));
+					 getPeakColor(snapInputPeakHold[channelNr]));
 		} else {
 			painter.fillRect(0, channelOffset, INDICATOR_THICKNESS, meterThickness,
-					 getPeakColor(displayInputPeakHold[channelNrFixed]));
+					 getPeakColor(snapInputPeakHold[channelNr]));
 		}
 	}
 
 	lastRedrawTime = ts;
+	if (idle && !clipping) {
+		needsRedraw.store(false, std::memory_order_release);
+	}
 }
 
 void VolumeMeter::resizeEvent(QResizeEvent *event)

@@ -73,11 +73,6 @@ pub struct VideoScaler {
     _private: [u8; 0],
 }
 
-#[repr(C)]
-pub struct ProfilerNameStore {
-    _private: [u8; 0],
-}
-
 #[cfg(not(test))]
 unsafe extern "C" {
     fn video_scaler_create(
@@ -95,8 +90,8 @@ unsafe extern "C" {
         in_linesize: *const u32,
     ) -> bool;
 
-    fn obs_get_profiler_name_store() -> *mut ProfilerNameStore;
-    fn profile_store_name(store: *mut ProfilerNameStore, format: *const c_char, ...) -> *const c_char;
+    fn obs_get_profiler_name_store() -> *mut c_void;
+    fn profile_store_name(store: *mut c_void, format: *const c_char, ...) -> *const c_char;
     fn profile_start(name: *const c_char);
     fn profile_end(name: *const c_char);
     fn profile_reenable_thread();
@@ -128,11 +123,11 @@ mod test_shims {
     ) -> bool {
         true
     }
-    pub(super) unsafe fn obs_get_profiler_name_store() -> *mut ProfilerNameStore {
+    pub(super) unsafe fn obs_get_profiler_name_store() -> *mut c_void {
         core::ptr::null_mut()
     }
     pub(super) unsafe fn profile_store_name(
-        _store: *mut ProfilerNameStore,
+        _store: *mut c_void,
         _fmt: *const c_char,
         _arg: *const c_char,
     ) -> *const c_char {

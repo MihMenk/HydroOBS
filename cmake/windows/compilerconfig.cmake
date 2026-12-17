@@ -79,6 +79,7 @@ add_compile_options(
   $<$<NOT:$<CONFIG:Debug>>:/Gy>
   $<$<NOT:$<CONFIG:Debug>>:/Gw>
   $<$<NOT:$<CONFIG:Debug>>:/Oi>
+  $<$<AND:$<NOT:$<CONFIG:Debug>>,$<OR:$<COMPILE_LANG_AND_ID:C,MSVC>,$<COMPILE_LANG_AND_ID:CXX,MSVC>>>:/Zc:inline>
 )
 
 add_compile_definitions(
