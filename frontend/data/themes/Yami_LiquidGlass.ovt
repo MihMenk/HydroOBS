@@ -1,9 +1,9 @@
 /* ------------------------------------------------------------------------- *
  * Liquid Glass Variant Theme for Yami                                       *
  * Inspired by liquidglass.onemorethink.dev (Obsidian Dark):                 *
- * Pure graphite-obsidian surfaces (#08090A / #121315), directional 1px      *
- * specular glass rims, capsule/pill controls, #0A84FF glass accents, and    *
- * glossy white slider capsules.                                             *
+ * Real translucent frosted Acrylic backdrop on Windows 11, smoky glass      *
+ * dock cards, directional 1px specular rims, capsule controls & white       *
+ * glossy slider thumbs, plus dark translucent dropdown popups.              *
  * ------------------------------------------------------------------------- */
 
 @OBSThemeMeta {
@@ -16,14 +16,14 @@
 
 @OBSThemeVars {
     /* IMPORTANT: OBSThemeVars accepts #RRGGBB / rgb(r,g,b) only (no rgba) */
-    --grey1: #7C7D85;
-    --grey2: #52545C;
-    --grey3: #2E3036;
-    --grey4: #222429;
-    --grey5: #1A1B1F;
-    --grey6: #121315;
-    --grey7: #08090A;
-    --grey8: #050507;
+    --grey1: #8E8F98;
+    --grey2: #5E6069;
+    --grey3: #363840;
+    --grey4: #24262C;
+    --grey5: #1B1D22;
+    --grey6: #141519;
+    --grey7: #0C0D10;
+    --grey8: #060709;
 
     --primary: #0A84FF;
     --primary_light: #3291FF;
@@ -31,16 +31,16 @@
     --primary_dark: #0066CC;
     --primary_darker: #004999;
 
-    --bg_window: #08090A;
-    --bg_base: #121315;
-    --bg_preview: #050507;
+    --bg_window: #0C0D10;
+    --bg_base: #141519;
+    --bg_preview: #060709;
 
     --text: #F4F4F5;
     --text_light: #FFFFFF;
-    --text_muted: #8E8F98;
+    --text_muted: #9A9BA3;
 
-    --border_color: #222429;
-    --border_highlight: #525663;
+    --border_color: #2A2C33;
+    --border_highlight: #5E626F;
 
     --highlight_width: 1px;
     --highlight_color: #3291FF;
@@ -49,54 +49,57 @@
     --border_radius_small: 6px;
     --border_radius_large: 14px;
 
-    --input_bg: #17181C;
-    --input_bg_hover: #202228;
-    --input_bg_focus: #121418;
+    --input_bg: #1B1D22;
+    --input_bg_hover: #252830;
+    --input_bg_focus: #15171C;
 
-    --input_border: #2C2E35;
-    --input_border_hover: #525663;
+    --input_border: #32353E;
+    --input_border_hover: #5E626F;
     --input_border_focus: #3291FF;
 
     --list_item_bg_selected: #14539E;
-    --list_item_bg_hover: #1E2026;
+    --list_item_bg_hover: #22242B;
 
-    --button_bg: #1C1E23;
-    --button_bg_hover: #272A31;
-    --button_bg_down: #101114;
-    --button_bg_disabled: #111215;
+    --button_bg: #202228;
+    --button_bg_hover: #2B2E36;
+    --button_bg_down: #121317;
+    --button_bg_disabled: #141519;
 
     --button_bg_red: #D94E1F;
     --button_bg_red_hover: #F97316;
     --button_bg_red_down: #9A3412;
 
-    --button_border: #2F323A;
-    --button_border_hover: #626675;
+    --button_border: #363943;
+    --button_border_hover: #6E7382;
     --button_border_focus: #3291FF;
 
-    --tab_bg: #121315;
-    --tab_bg_hover: #1E2026;
-    --tab_bg_down: #272930;
+    --tab_bg: #141519;
+    --tab_bg_hover: #22242B;
+    --tab_bg_down: #2B2E36;
 
-    --tab_border: #26282E;
-    --tab_border_hover: #525663;
+    --tab_border: #2C2E36;
+    --tab_border_hover: #5E626F;
     --tab_border_focus: #3291FF;
-    --tab_border_selected: #525663;
+    --tab_border_selected: #5E626F;
 
     --scrollbar_size: 8px;
-    --scrollbar_handle: #343740;
-    --scrollbar_bg: #0D0E10;
-    --scrollbar_hover: #525663;
+    --scrollbar_handle: #3B3E48;
+    --scrollbar_bg: #0E0F12;
+    --scrollbar_hover: #5E626F;
     --scrollbar_down: #0A84FF;
-    --scrollbar_border: #18191D;
+    --scrollbar_border: #1A1C21;
 }
 
 /* ------------------------------------------------------------------------- *
- * Obsidian Stage & Seamless Framing                                         *
+ * Translucent Acrylic Window Canvas & Framing                               *
  * ------------------------------------------------------------------------- */
 
-QMainWindow,
+QMainWindow {
+    background-color: rgba(10, 11, 14, 150);
+}
+
 QDialog {
-    background-color: #08090A;
+    background-color: #0B0C0F;
 }
 
 QMainWindow::separator {
@@ -106,13 +109,13 @@ QMainWindow::separator {
 }
 
 QMainWindow::separator:hover {
-    background: rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.22);
     border-radius: 3px;
 }
 
 QMenuBar {
-    background-color: #08090A;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    background-color: rgba(10, 11, 14, 120);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.10);
     padding: 2px 6px;
 }
 
@@ -122,14 +125,14 @@ QMenuBar::item {
 }
 
 QMenuBar::item:selected {
-    background-color: rgba(255, 255, 255, 0.12);
-    border: 1px solid rgba(255, 255, 255, 0.22);
+    background-color: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.26);
 }
 
 QMenu {
-    background-color: rgba(18, 19, 22, 0.96);
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    border-top: 1px solid rgba(255, 255, 255, 0.32);
+    background-color: rgba(20, 21, 26, 238);
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    border-top: 1px solid rgba(255, 255, 255, 0.36);
     border-radius: 14px;
     padding: 6px;
 }
@@ -142,20 +145,20 @@ QMenu::item {
 QMenu::item:selected {
     background: qlineargradient(
         x1: 0, y1: 0, x2: 0, y2: 1,
-        stop: 0 rgba(255, 255, 255, 0.16),
-        stop: 1 rgba(255, 255, 255, 0.09)
+        stop: 0 rgba(255, 255, 255, 0.18),
+        stop: 1 rgba(255, 255, 255, 0.10)
     );
-    border: 1px solid rgba(255, 255, 255, 0.20);
+    border: 1px solid rgba(255, 255, 255, 0.24);
 }
 
 QMenu::separator {
-    background-color: rgba(255, 255, 255, 0.10);
+    background-color: rgba(255, 255, 255, 0.12);
     height: 1px;
     margin: 4px 8px;
 }
 
 /* ------------------------------------------------------------------------- *
- * Single-Layer Glass Docks & Stage Cards (no double borders)                *
+ * Translucent Frosted Glass Dock Cards                                      *
  * ------------------------------------------------------------------------- */
 
 QDockWidget {
@@ -166,11 +169,11 @@ QDockWidget {
 QDockWidget::title {
     background: qlineargradient(
         x1: 0, y1: 0, x2: 0, y2: 1,
-        stop: 0 rgba(255, 255, 255, 0.07),
-        stop: 1 rgba(18, 19, 21, 0.98)
+        stop: 0 rgba(255, 255, 255, 0.12),
+        stop: 1 rgba(255, 255, 255, 0.04)
     );
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    border-top: 1px solid rgba(255, 255, 255, 0.20);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-top: 1px solid rgba(255, 255, 255, 0.28);
     border-bottom: none;
     border-top-left-radius: 14px;
     border-top-right-radius: 14px;
@@ -186,11 +189,11 @@ QWidget#transitionsDockContents,
 QWidget#controlsDockContents {
     background: qlineargradient(
         x1: 0, y1: 0, x2: 0, y2: 1,
-        stop: 0 #141518,
-        stop: 1 #101114
+        stop: 0 rgba(255, 255, 255, 0.06),
+        stop: 1 rgba(16, 17, 21, 0.42)
     );
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    border-top: 1px solid rgba(255, 255, 255, 0.18);
     border-bottom-left-radius: 14px;
     border-bottom-right-radius: 14px;
 }
@@ -198,18 +201,18 @@ QWidget#controlsDockContents {
 #contextContainer {
     background: qlineargradient(
         x1: 0, y1: 0, x2: 0, y2: 1,
-        stop: 0 rgba(24, 25, 29, 0.96),
-        stop: 1 rgba(16, 17, 19, 0.98)
+        stop: 0 rgba(255, 255, 255, 0.08),
+        stop: 1 rgba(16, 17, 21, 0.48)
     );
-    border: 1px solid rgba(255, 255, 255, 0.10);
-    border-top: 1px solid rgba(255, 255, 255, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-top: 1px solid rgba(255, 255, 255, 0.26);
     border-radius: 14px;
 }
 
 QGroupBox {
-    background-color: #121315;
-    border: 1px solid rgba(255, 255, 255, 0.11);
-    border-top: 1px solid rgba(255, 255, 255, 0.20);
+    background-color: rgba(24, 25, 30, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    border-top: 1px solid rgba(255, 255, 255, 0.24);
     border-radius: 14px;
     margin-top: 14px;
     padding-top: 12px;
@@ -224,16 +227,16 @@ QGroupBox::title {
 }
 
 /* ------------------------------------------------------------------------- *
- * Lists, Trees & Lens Pill Selection                                        *
+ * Semi-Transparent Lists & Selection Lens Pills                             *
  * ------------------------------------------------------------------------- */
 
 QListWidget,
 QListView,
 QTreeView,
 QAbstractItemView {
-    background-color: #0D0E10;
-    alternate-background-color: #101114;
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background-color: rgba(8, 9, 12, 0.34);
+    alternate-background-color: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.10);
     border-radius: 11px;
     color: #F4F4F5;
     padding: 4px;
@@ -250,65 +253,65 @@ SourceTreeItem {
 
 QListWidget::item:hover,
 QListView::item:hover {
-    background-color: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    background-color: rgba(255, 255, 255, 0.10);
+    border: 1px solid rgba(255, 255, 255, 0.18);
 }
 
 QListWidget::item:selected,
 QListView::item:selected {
     background: qlineargradient(
         x1: 0, y1: 0, x2: 0, y2: 1,
-        stop: 0 rgba(10, 132, 255, 0.36),
-        stop: 1 rgba(10, 132, 255, 0.18)
+        stop: 0 rgba(10, 132, 255, 0.42),
+        stop: 1 rgba(10, 132, 255, 0.22)
     );
-    border: 1px solid rgba(102, 178, 255, 0.36);
-    border-top: 1px solid rgba(255, 255, 255, 0.36);
+    border: 1px solid rgba(102, 178, 255, 0.45);
+    border-top: 1px solid rgba(255, 255, 255, 0.42);
     color: #FFFFFF;
 }
 
 /* ------------------------------------------------------------------------- *
- * Pill Buttons & Convex Glass Rims                                          *
+ * Pill Buttons & Convex Glass Meniscus                                      *
  * ------------------------------------------------------------------------- */
 
 QPushButton {
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    border-top: 1px solid rgba(255, 255, 255, 0.35);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-top: 1px solid rgba(255, 255, 255, 0.40);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 13px;
     padding: 5px 14px;
-    color: #F4F4F5;
+    color: #FFFFFF;
     font-weight: 600;
     background: qlineargradient(
         x1: 0, y1: 0, x2: 0, y2: 1,
-        stop: 0 rgba(255, 255, 255, 0.15),
-        stop: 0.45 rgba(255, 255, 255, 0.07),
-        stop: 1 rgba(255, 255, 255, 0.09)
+        stop: 0 rgba(255, 255, 255, 0.17),
+        stop: 0.45 rgba(255, 255, 255, 0.08),
+        stop: 1 rgba(255, 255, 255, 0.11)
     );
 }
 
 QPushButton:hover {
-    border-color: rgba(255, 255, 255, 0.28);
-    border-top: 1px solid rgba(255, 255, 255, 0.50);
+    border-color: rgba(255, 255, 255, 0.34);
+    border-top: 1px solid rgba(255, 255, 255, 0.56);
     background: qlineargradient(
         x1: 0, y1: 0, x2: 0, y2: 1,
-        stop: 0 rgba(255, 255, 255, 0.22),
-        stop: 1 rgba(255, 255, 255, 0.12)
+        stop: 0 rgba(255, 255, 255, 0.26),
+        stop: 1 rgba(255, 255, 255, 0.14)
     );
 }
 
 QPushButton:pressed {
-    background: rgba(255, 255, 255, 0.06);
+    background: rgba(255, 255, 255, 0.08);
     border-color: #3291FF;
 }
 
 QPushButton:default {
     background: qlineargradient(
         x1: 0, y1: 0, x2: 0, y2: 1,
-        stop: 0 #2693FF,
-        stop: 1 #0070E0
+        stop: 0 rgba(38, 147, 255, 0.92),
+        stop: 1 rgba(0, 112, 224, 0.90)
     );
-    border: 1px solid rgba(102, 178, 255, 0.55);
-    border-top: 1px solid rgba(255, 255, 255, 0.52);
+    border: 1px solid rgba(102, 178, 255, 0.62);
+    border-top: 1px solid rgba(255, 255, 255, 0.56);
     color: #FFFFFF;
 }
 
@@ -320,7 +323,6 @@ QPushButton:default:hover {
     );
 }
 
-/* Toolbars & Icon Pills */
 QToolBar {
     background: transparent;
     border: none;
@@ -332,28 +334,28 @@ QPushButton[toolButton="true"],
 QToolBar QToolButton {
     background: qlineargradient(
         x1: 0, y1: 0, x2: 0, y2: 1,
-        stop: 0 rgba(255, 255, 255, 0.12),
-        stop: 1 rgba(255, 255, 255, 0.05)
+        stop: 0 rgba(255, 255, 255, 0.14),
+        stop: 1 rgba(255, 255, 255, 0.06)
     );
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-top: 1px solid rgba(255, 255, 255, 0.30);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-top: 1px solid rgba(255, 255, 255, 0.34);
     border-radius: 10px;
 }
 
 QToolButton:hover,
 QPushButton[toolButton="true"]:hover,
 QToolBar QToolButton:hover {
-    background-color: rgba(255, 255, 255, 0.20);
-    border-color: rgba(255, 255, 255, 0.40);
+    background-color: rgba(255, 255, 255, 0.24);
+    border-color: rgba(255, 255, 255, 0.45);
 }
 
 QToolButton:checked,
 .btn-tool:checked {
-    background: rgba(10, 132, 255, 0.32);
-    border: 1px solid rgba(102, 178, 255, 0.55);
+    background: rgba(10, 132, 255, 0.34);
+    border: 1px solid rgba(102, 178, 255, 0.58);
 }
 
-/* Active Stream/Record Pills in Glossy Blue/Orange */
+/* Active Stream/Record Pills */
 #streamButton:!hover:!pressed.state-active,
 #recordButton:!hover:!pressed.state-active,
 #pauseRecordButton:!hover:!pressed.state-active,
@@ -363,11 +365,11 @@ QToolButton:checked,
 #broadcastButton:!hover:!pressed.state-active {
     background: qlineargradient(
         x1: 0, y1: 0, x2: 0, y2: 1,
-        stop: 0 #FF7B29,
-        stop: 1 #D9480F
+        stop: 0 rgba(255, 123, 41, 0.92),
+        stop: 1 rgba(217, 72, 15, 0.92)
     );
-    border: 1px solid rgba(255, 169, 117, 0.55);
-    border-top: 1px solid rgba(255, 255, 255, 0.52);
+    border: 1px solid rgba(255, 169, 117, 0.60);
+    border-top: 1px solid rgba(255, 255, 255, 0.56);
     color: #FFFFFF;
 }
 
@@ -383,22 +385,22 @@ QToolButton:checked,
         stop: 0 #FF8D47,
         stop: 1 #EA580C
     );
-    border-top: 1px solid rgba(255, 255, 255, 0.65);
+    border-top: 1px solid rgba(255, 255, 255, 0.68);
 }
 
 /* ------------------------------------------------------------------------- *
- * Pill Inputs, Dropdowns & Spinboxes (ensure full text room for "50 ms")    *
+ * Pill Inputs, ComboBox + Dark Glass Popup Fix (no white dropdown!)         *
  * ------------------------------------------------------------------------- */
 
 QComboBox,
 QLineEdit {
     background: qlineargradient(
         x1: 0, y1: 0, x2: 0, y2: 1,
-        stop: 0 rgba(255, 255, 255, 0.08),
-        stop: 1 rgba(255, 255, 255, 0.04)
+        stop: 0 rgba(255, 255, 255, 0.11),
+        stop: 1 rgba(255, 255, 255, 0.05)
     );
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-top: 1px solid rgba(255, 255, 255, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-top: 1px solid rgba(255, 255, 255, 0.30);
     border-radius: 11px;
     color: #F4F4F5;
 }
@@ -407,11 +409,11 @@ QSpinBox,
 QDoubleSpinBox {
     background: qlineargradient(
         x1: 0, y1: 0, x2: 0, y2: 1,
-        stop: 0 rgba(255, 255, 255, 0.08),
-        stop: 1 rgba(255, 255, 255, 0.04)
+        stop: 0 rgba(255, 255, 255, 0.11),
+        stop: 1 rgba(255, 255, 255, 0.05)
     );
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-top: 1px solid rgba(255, 255, 255, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-top: 1px solid rgba(255, 255, 255, 0.30);
     border-radius: 11px;
     padding-left: 8px;
     padding-right: 22px;
@@ -423,8 +425,8 @@ QComboBox:hover,
 QSpinBox:hover,
 QDoubleSpinBox:hover,
 QLineEdit:hover {
-    border-color: rgba(255, 255, 255, 0.30);
-    background-color: rgba(255, 255, 255, 0.09);
+    border-color: rgba(255, 255, 255, 0.34);
+    background-color: rgba(255, 255, 255, 0.13);
 }
 
 QComboBox:focus,
@@ -432,16 +434,33 @@ QSpinBox:focus,
 QDoubleSpinBox:focus,
 QLineEdit:focus {
     border-color: #3291FF;
-    background-color: #121418;
+    background-color: rgba(18, 20, 24, 0.78);
 }
 
+QComboBox QFrame,
+QComboBox QListView,
 QComboBox QAbstractItemView {
-    background-color: #121315;
-    border: 1px solid rgba(255, 255, 255, 0.22);
+    background-color: #16181D;
+    border: 1px solid rgba(255, 255, 255, 0.24);
     border-radius: 12px;
     padding: 4px;
-    selection-background-color: rgba(10, 132, 255, 0.38);
     color: #F4F4F5;
+    outline: none;
+    selection-background-color: rgba(10, 132, 255, 0.42);
+    selection-color: #FFFFFF;
+}
+
+QComboBox QAbstractItemView::item {
+    background-color: transparent;
+    border-radius: 8px;
+    padding: 5px 10px;
+    color: #F4F4F5;
+}
+
+QComboBox QAbstractItemView::item:hover,
+QComboBox QAbstractItemView::item:selected {
+    background-color: rgba(255, 255, 255, 0.14);
+    color: #FFFFFF;
 }
 
 /* ------------------------------------------------------------------------- *
@@ -449,44 +468,44 @@ QComboBox QAbstractItemView {
  * ------------------------------------------------------------------------- */
 
 QTabWidget::pane {
-    background-color: #121315;
-    border: 1px solid rgba(255, 255, 255, 0.11);
+    background-color: rgba(18, 19, 23, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.13);
     border-radius: 14px;
 }
 
 QTabBar::tab {
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.09);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.11);
     border-radius: 11px;
     padding: 6px 14px;
     margin: 2px 3px;
-    color: #8E8F98;
+    color: #9A9BA3;
 }
 
 QTabBar::tab:hover {
-    background: rgba(255, 255, 255, 0.10);
+    background: rgba(255, 255, 255, 0.12);
     color: #F4F4F5;
 }
 
 QTabBar::tab:selected {
     background: qlineargradient(
         x1: 0, y1: 0, x2: 0, y2: 1,
-        stop: 0 rgba(255, 255, 255, 0.20),
-        stop: 1 rgba(255, 255, 255, 0.11)
+        stop: 0 rgba(255, 255, 255, 0.22),
+        stop: 1 rgba(255, 255, 255, 0.12)
     );
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    border-top: 1px solid rgba(255, 255, 255, 0.38);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-top: 1px solid rgba(255, 255, 255, 0.44);
     color: #FFFFFF;
 }
 
 /* ------------------------------------------------------------------------- *
- * Glossy Capsule Sliders (override Yami ID selectors for Audio Mixer)      *
+ * Glossy Capsule Sliders                                                    *
  * ------------------------------------------------------------------------- */
 
 QSlider::groove,
 #vVolumeWidgets VolumeControl QSlider::groove:vertical,
 #hVolumeWidgets VolumeControl QSlider::groove:horizontal {
-    background: rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.18);
     border-radius: 3px;
 }
 
@@ -516,7 +535,7 @@ QSlider::handle,
         stop: 0 #FFFFFF,
         stop: 1 #DCDFE6
     );
-    border: 1px solid rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.94);
     border-radius: 7px;
 }
 
@@ -552,13 +571,13 @@ QScrollBar {
 }
 
 QScrollBar::handle {
-    background: rgba(255, 255, 255, 0.18);
-    border: 1px solid rgba(255, 255, 255, 0.10);
+    background: rgba(255, 255, 255, 0.20);
+    border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 4px;
 }
 
 QScrollBar::handle:hover {
-    background: rgba(255, 255, 255, 0.34);
+    background: rgba(255, 255, 255, 0.36);
 }
 
 QScrollBar::handle:pressed {
@@ -566,8 +585,8 @@ QScrollBar::handle:pressed {
 }
 
 QStatusBar {
-    background-color: #08090A;
-    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    background-color: rgba(10, 11, 14, 140);
+    border-top: 1px solid rgba(255, 255, 255, 0.09);
 }
 
 VolumeControl,
@@ -577,9 +596,9 @@ VolumeMeter {
 
 VolumeControl .mixer-category,
 VolumeControl.volume-pinned .mixer-category {
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.10);
+    border: 1px solid rgba(255, 255, 255, 0.16);
     border-radius: 6px;
-    color: #D4D4D8;
+    color: #E4E4E7;
     padding: 1px 6px;
 }

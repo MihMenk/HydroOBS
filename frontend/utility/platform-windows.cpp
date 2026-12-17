@@ -385,24 +385,34 @@ bool IsRunningOnWine()
 HWND hwnd;
 void TaskbarOverlayInit()
 {
-	hwnd = (HWND)App()->GetMainWindow()->winId();
+	QMainWindow *mainWin = App()->GetMainWindow();
+	hwnd = (HWND)mainWin->winId();
 
-	/* Enable Windows 11 dark Acrylic glass titlebar & subtle obsidian-glass border at zero CPU cost */
+	const OBSTheme *theme = App()->GetTheme();
+	const bool isLiquidGlass = theme && theme->id == "com.obsproject.Yami.LiquidGlass";
+
+	/* Enable Windows 11 dark Acrylic glass backdrop & border only for Liquid Glass theme */
 	HMODULE dwm = GetModuleHandleW(L"dwmapi.dll");
 	if (!dwm)
 		dwm = LoadLibraryW(L"dwmapi.dll");
-	if (dwm && hwnd) {
+	if (dwm && hwnd && isLiquidGlass) {
 		typedef HRESULT(WINAPI *PFN_DwmSetWindowAttribute)(HWND, DWORD, LPCVOID, DWORD);
+		typedef HRESULT(WINAPI *PFN_DwmExtendFrameIntoClientArea)(HWND, const MARGINS *);
 		auto setAttr = (PFN_DwmSetWindowAttribute)GetProcAddress(dwm, "DwmSetWindowAttribute");
+		auto extendFrame = (PFN_DwmExtendFrameIntoClientArea)GetProcAddress(dwm, "DwmExtendFrameIntoClientArea");
 		if (setAttr) {
 			BOOL dark = TRUE;
 			setAttr(hwnd, 20 /* DWMWA_USE_IMMERSIVE_DARK_MODE */, &dark, sizeof(dark));
 			DWORD corner = 2 /* DWMWCP_ROUND */;
 			setAttr(hwnd, 33 /* DWMWA_WINDOW_CORNER_PREFERENCE */, &corner, sizeof(corner));
-			COLORREF captionColor = RGB(8, 9, 10);
-			setAttr(hwnd, 35 /* DWMWA_CAPTION_COLOR */, &captionColor, sizeof(captionColor));
-			COLORREF borderColor = RGB(52, 55, 62);
+			DWORD backdrop = 3 /* DWMSBT_TRANSIENTWINDOW (Acrylic) */;
+			setAttr(hwnd, 38 /* DWMWA_SYSTEMBACKDROP_TYPE */, &backdrop, sizeof(backdrop));
+			COLORREF borderColor = RGB(84, 88, 98);
 			setAttr(hwnd, 34 /* DWMWA_BORDER_COLOR */, &borderColor, sizeof(borderColor));
+		}
+		if (extendFrame) {
+			MARGINS margins = {-1, -1, -1, -1};
+			extendFrame(hwnd, &margins);
 		}
 	}
 }

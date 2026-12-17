@@ -118,6 +118,11 @@ OBSBasic::OBSBasic(QWidget *parent) : OBSMainWindow(parent), undo_s(ui), ui(new 
 	collections = {};
 
 	setAttribute(Qt::WA_NativeWindow);
+#ifdef _WIN32
+	if (const OBSTheme *theme = App()->GetTheme(); theme && theme->id == "com.obsproject.Yami.LiquidGlass") {
+		setAttribute(Qt::WA_TranslucentBackground);
+	}
+#endif
 
 #ifdef TWITCH_ENABLED
 	RegisterTwitchAuth();
