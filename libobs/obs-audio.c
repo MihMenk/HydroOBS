@@ -19,6 +19,8 @@
 #include "obs-internal.h"
 #include "util/util_uint64.h"
 
+extern void obs_rust_mix_add_f32(float *dst, const float *src, size_t count);
+
 struct ts_info {
 	uint64_t start;
 	uint64_t end;
@@ -106,15 +108,9 @@ static inline void mix_audio(struct audio_output_data *mixes, obs_source_t *sour
 
 	for (size_t mix_idx = 0; mix_idx < MAX_AUDIO_MIXES; mix_idx++) {
 		for (size_t ch = 0; ch < channels; ch++) {
-			register float *mix = mixes[mix_idx].data[ch];
-			register float *aud = source->audio_output_buf[mix_idx][ch];
-			register float *end;
-
-			mix += start_point;
-			end = aud + total_floats;
-
-			while (aud < end)
-				*(mix++) += *(aud++);
+			float *mix = mixes[mix_idx].data[ch] + start_point;
+			const float *aud = source->audio_output_buf[mix_idx][ch];
+			obs_rust_mix_add_f32(mix, aud, total_floats);
 		}
 	}
 }

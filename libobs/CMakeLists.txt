@@ -8,6 +8,7 @@ if(OS_WINDOWS AND NOT OBS_PARENT_ARCHITECTURE STREQUAL CMAKE_VS_PLATFORM_NAME)
 endif()
 
 include(cmake/obs-core-modules.cmake)
+include(rust)
 
 find_package(SIMDe REQUIRED)
 find_package(Threads REQUIRED)
@@ -28,14 +29,10 @@ add_library(OBS::libobs ALIAS libobs)
 target_sources(
   libobs
   PRIVATE
-    $<$<BOOL:${ENABLE_HEVC}>:obs-hevc.c>
     $<$<BOOL:${ENABLE_HEVC}>:obs-hevc.h>
-    obs-audio-controls.c
     obs-audio-controls.h
     obs-audio.c
-    obs-av1.c
     obs-av1.h
-    obs-avc.c
     obs-avc.h
     obs-canvas.c
     obs-config.h
@@ -43,7 +40,6 @@ target_sources(
     $<$<PLATFORM_ID:Windows>:obs-core-modules-loader-win.c>
     $<$<PLATFORM_ID:Linux,FreeBSD,OpenBSD>:obs-core-modules-loader-nix.c>
     obs-core-modules-loader.h
-    obs-data.c
     obs-data.h
     obs-defs.h
     obs-display.c
@@ -60,7 +56,6 @@ target_sources(
     obs-missing-files.h
     obs-module.c
     obs-module.h
-    obs-nal.c
     obs-nal.h
     obs-output-delay.c
     obs-output.c
@@ -86,39 +81,27 @@ target_sources(
 target_sources(
   libobs
   PRIVATE
-    util/array-serializer.c
     util/array-serializer.h
     util/base.c
     util/base.h
-    util/bitstream.c
     util/bitstream.h
-    util/bmem.c
     util/bmem.h
-    util/buffered-file-serializer.c
     util/buffered-file-serializer.h
     util/c99defs.h
-    util/cf-lexer.c
     util/cf-lexer.h
-    util/cf-parser.c
     util/cf-parser.h
-    util/config-file.c
     util/config-file.h
-    util/crc32.c
     util/crc32.h
     util/curl/curl-helper.h
     util/darray.h
     util/deque.h
-    util/dstr.c
     util/dstr.h
-    util/file-serializer.c
     util/file-serializer.h
-    util/lexer.c
     util/lexer.h
     util/pipe.c
     util/pipe.h
     util/platform.c
     util/platform.h
-    util/profiler.c
     util/profiler.h
     util/profiler.hpp
     util/serializer.h
@@ -126,12 +109,9 @@ target_sources(
     util/source-profiler.h
     util/spsc-fifo.h
     util/sse-intrin.h
-    util/task.c
     util/task.h
-    util/text-lookup.c
     util/text-lookup.h
     util/threading.h
-    util/utf8.c
     util/utf8.h
     util/uthash.h
     util/util.hpp
@@ -142,36 +122,26 @@ target_sources(
 target_sources(
   libobs
   PRIVATE
-    callback/calldata.c
     callback/calldata.h
-    callback/decl.c
     callback/decl.h
-    callback/proc.c
     callback/proc.h
-    callback/signal.c
     callback/signal.h
 )
 
 target_sources(
   libobs
   PRIVATE
-    media-io/audio-io.c
     media-io/audio-io.h
     media-io/audio-math.h
     media-io/audio-resampler-ffmpeg.c
     media-io/audio-resampler.h
-    media-io/format-conversion.c
     media-io/format-conversion.h
     media-io/frame-rate.h
     media-io/media-io-defs.h
     media-io/media-remux.c
     media-io/media-remux.h
-    media-io/video-fourcc.c
-    media-io/video-frame.c
     media-io/video-frame.h
-    media-io/video-io.c
     media-io/video-io.h
-    media-io/video-matrices.c
     media-io/video-scaler-ffmpeg.c
     media-io/video-scaler.h
 )
@@ -179,9 +149,7 @@ target_sources(
 target_sources(
   libobs
   PRIVATE
-    graphics/axisang.c
     graphics/axisang.h
-    graphics/bounds.c
     graphics/bounds.h
     graphics/device-exports.h
     graphics/effect-parser.c
@@ -202,40 +170,20 @@ target_sources(
     graphics/libnsgif/lzw.h
     graphics/libnsgif/nsgif.h
     graphics/math-defs.h
-    graphics/math-extra.c
     graphics/math-extra.h
-    graphics/matrix3.c
     graphics/matrix3.h
-    graphics/matrix4.c
     graphics/matrix4.h
-    graphics/plane.c
     graphics/plane.h
-    graphics/quat.c
     graphics/quat.h
-    graphics/shader-parser.c
     graphics/shader-parser.h
     graphics/srgb.h
     graphics/texture-render.c
-    graphics/vec2.c
     graphics/vec2.h
-    graphics/vec3.c
     graphics/vec3.h
-    graphics/vec4.c
     graphics/vec4.h
 )
 
 target_sources(libobs PRIVATE audio-monitoring/monitoring-mix.c audio-monitoring/monitoring-mix.h)
-
-# Temporarily disables deprecation warnings while obs_data_autoselect_* is deprecated.
-if(CMAKE_C_COMPILER_ID STREQUAL "MSVC")
-  set_source_files_properties(obs-data.c PROPERTIES COMPILE_OPTIONS "/wd4996")
-elseif(
-  CMAKE_C_COMPILER_ID STREQUAL "GNU"
-  OR CMAKE_C_COMPILER_ID STREQUAL "Clang"
-  OR CMAKE_C_COMPILER_ID STREQUAL "AppleClang"
-)
-  set_source_files_properties(obs-data.c PROPERTIES COMPILE_OPTIONS "-Wno-deprecated-declarations")
-endif()
 
 target_compile_features(libobs PUBLIC cxx_std_17)
 
@@ -263,6 +211,8 @@ target_link_libraries(
     ZLIB::ZLIB
   PUBLIC SIMDe::SIMDe Threads::Threads
 )
+
+obs_rust_configure_libobs(libobs)
 
 if(OS_WINDOWS)
   include(cmake/os-windows.cmake)

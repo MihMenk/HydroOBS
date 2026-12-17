@@ -29,6 +29,9 @@
 #include <stdlib.h>
 #include <string.h>
 
+extern void obs_rust_mix_add_scaled_f32(float *dst, const float *src, size_t count, float gain);
+extern void obs_rust_clamp_audio_f32(float *data, size_t count);
+
 enum {
 	kMonitoringMixPeriodFrames = 256,
 	kMonitoringFifoCapacity = 16385,
@@ -99,10 +102,7 @@ static uint32_t monitoring_mix_mixing_source(struct monitoring_mix_data *mix_dat
 		}
 
 		float *dst = mix_data->mix_buffer[channel];
-
-		for (long frame = 0; frame < frames; frame++) {
-			dst[frame] += source_buffer[frame] * volume;
-		}
+		obs_rust_mix_add_scaled_f32(dst, source_buffer, (size_t)frames, volume);
 	}
 
 	return (uint32_t)frames;
@@ -111,16 +111,7 @@ static uint32_t monitoring_mix_mixing_source(struct monitoring_mix_data *mix_dat
 static void monitoring_mix_clamp(struct monitoring_mix_data *mix_data, uint32_t frames)
 {
 	for (uint32_t channel = 0; channel < mix_data->channels; channel++) {
-		float *samples = mix_data->mix_buffer[channel];
-		for (uint32_t frame = 0; frame < frames; frame++) {
-			float sample = samples[frame];
-			if (isnan(sample)) {
-				sample = 0.0f;
-			}
-			sample = (sample > 1.0f) ? 1.0f : sample;
-			sample = (sample < -1.0f) ? -1.0f : sample;
-			samples[frame] = sample;
-		}
+		obs_rust_clamp_audio_f32(mix_data->mix_buffer[channel], frames);
 	}
 }
 

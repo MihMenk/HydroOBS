@@ -10,6 +10,7 @@
 !/frontend
 !/libobs*
 !/plugins
+!/rust
 !/shared
 !/test
 !.cirrus.xml
@@ -31,6 +32,7 @@
 !CODESTYLE.md
 !COPYING
 !INSTALL
+!README.md
 !README.rst
 
 # Exclude lock files
@@ -43,6 +45,9 @@
 
 # Exclude modified Flatpak files
 build-aux/flatpak-github-action-modified-*
+
+# Exclude Rust build artifacts
+/rust/target/
 
 # Exclude macOS legacy resource forks
 .DS_Store

@@ -1,0 +1,13 @@
+[package]
+name = "obs_rust_core"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-2.0-or-later"
+
+[lib]
+crate-type = ["staticlib", "rlib"]
+
+[dependencies]
+flate2 = "1.1"
+libmimalloc-sys = "0.1.49"
+mimalloc = "0.1.52"
