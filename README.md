@@ -1,19 +1,21 @@
 # HydroOBS
 
-Облегчённая сборка **OBS Studio 33.0.1** (`Windows x64`) с переписанными на **Rust** (`obs-rust-core`) горячими подсистемами `libobs`, вырезанными тяжёлыми плагинами (CEF/Chromium, WebSocket, WebRTC и др.), кэшированием проверки NVENC при старте, AVX2/SIMD-конвейерами и оптимизацией компиляции MSVC (`/GL`, `/Gw`, PGO).
+[Русский](#русский) · [English](#english)
 
 ---
 
-## Быстрый старт (готовая сборка)
+## Русский
+
+Облегчённая сборка **OBS Studio 33.0.1** (`Windows x64`) с переписанными на **Rust** (`obs-rust-core`) горячими подсистемами `libobs`, вырезанными тяжёлыми плагинами (CEF/Chromium, WebSocket, WebRTC и др.), кэшированием проверки NVENC при старте, AVX2/SIMD-конвейерами и оптимизацией компиляции MSVC (`/GL`, `/LTCG`, `/Gw`, PGO).
+
+### Быстрый старт (готовая portable-сборка)
 
 1. Перейдите в раздел **[Releases](https://github.com/MihMenk/HydroOBS/releases/tag/v1.0.0)** и скачайте **`HydroOBS-v1.0.0-win64-portable.zip`** (~38.5 МБ).
 2. Распакуйте архив в любую удобную папку (например, `C:\HydroOBS`).
 3. Запустите **`Start HydroOBS.bat`** (или `bin\64bit\obs64.exe --portable`).
-   - Программа работает в **portable-режиме** и хранит настройки рядом в папке `config/`, не затрагивая обычный OBS, если он уже установлен в системе.
+   - Программа запускается в **portable-режиме** и хранит настройки рядом в папке `config/`, не затрагивая обычный OBS, если он уже установлен в системе.
 
----
-
-## Что оптимизировано и переписано на Rust
+### Что оптимизировано и переписано на Rust
 
 - **Ядро `obs-rust-core` (`rust/obs-rust-core`) в составе `libobs` (`cmake/common/rust.cmake`)** — 494 экспортируемых C-ABI символа:
   - **Память, строки и парсеры:** `bmem`, `dstr`, `utf8` (`MultiByteToWideChar` / `WideCharToMultiByte`), `lexer`, `cf_lexer`, `cf_parser`, `decl`, `text_lookup`, `config_file`, `shader_parser`.
@@ -29,23 +31,21 @@
   - По умолчанию используется стандартная тема OBS (`com.obsproject.Yami.Original`) с фирменной иконкой OBS-Rust.
   - В `frontend/data/themes/Yami_LiquidGlass.ovt` добавлена экспериментальная заготовка темы **Liquid Glass**.
 
----
+### Сборка из исходников и тесты (Windows x64)
 
-## Сборка из исходников и тесты (Windows x64)
-
-### Требования
+#### Требования
 - Windows 10/11 (x64)
 - Visual Studio 2022/2026 Build Tools (Desktop C++ + Windows SDK)
-- CMake, Ninja/MSBuild, Rust (`rustup` / `cargo` с тулчейном `x86_64-pc-windows-msvc`)
+- CMake, Rust (`rustup` / `cargo` с тулчейном `x86_64-pc-windows-msvc`)
 - Предсобранные зависимости OBS (`obs-deps` и `obs-deps-qt6` в `.deps/`)
 
-### Запуск модульных тестов Rust-ядра
+#### Запуск модульных тестов Rust-ядра (`47` тестов)
 
 ```powershell
 cargo test --manifest-path .\rust\Cargo.toml --all-targets
 ```
 
-### Конфигурация CMake и сборка `Release`
+#### Конфигурация CMake и сборка `Release`
 
 ```powershell
 cmake -S . -B build_x64 -G "Visual Studio 18 2026" -A x64 `
@@ -64,9 +64,65 @@ cmake --build build_x64 --config Release --parallel
 
 ---
 
-## English Summary
+## English
 
-Ultra-lite Windows (`x64`) build of **OBS Studio 33.0.1** with core `libobs` subsystems ported to **Rust** (`obs-rust-core`, 494 exported C-ABI symbols), NVENC startup capability caching, SIMD audio/video processing, trimmed plugins, and MSVC `/GL` + `/Gw` + PGO optimizations. Download the ready-to-run portable archive from [Releases](https://github.com/MihMenk/HydroOBS/releases/tag/v1.0.0) and run `Start HydroOBS.bat`.
+Ultra-lite Windows (`x64`) build of **OBS Studio 33.0.1** with hot `libobs` core subsystems ported to **Rust** (`obs-rust-core`) via zero-overhead C-ABI exports, trimmed heavy plugins (CEF/Chromium, WebSocket, WebRTC, etc.), NVENC startup capability caching, AVX2/SIMD audio/video pipelines, and MSVC `/GL` + `/LTCG` + `/Gw` + PGO optimizations.
+
+### Quick Start (Prebuilt Portable Release)
+
+1. Go to **[Releases](https://github.com/MihMenk/HydroOBS/releases/tag/v1.0.0)** and download **`HydroOBS-v1.0.0-win64-portable.zip`** (~38.5 MB).
+2. Extract the archive to any folder (e.g. `C:\HydroOBS`).
+3. Run **`Start HydroOBS.bat`** (or `bin\64bit\obs64.exe --portable`).
+   - Runs in **portable mode**, storing configuration in a local `config/` directory alongside the binaries without modifying any existing system OBS installation.
+
+### Key Changes & Rust Optimizations
+
+- **Rust Core (`rust/obs-rust-core`) linked into `libobs` (`cmake/common/rust.cmake`)** — 494 exported C-ABI symbols:
+  - **Memory, Strings & Parsers:** `bmem`, `dstr`, `utf8` (Win32 `MultiByteToWideChar` / `WideCharToMultiByte`), `lexer`, `cf_lexer`, `cf_parser`, `decl`, `text_lookup`, `config_file`, `shader_parser`.
+  - **Data & JSON (`obs_data`):** Pure-Rust replacement for `obs-data.c` (removes `jansson` and `uthash` from `obs-data`) using intrusive doubly-linked lists + `HashMap` lookup, atomic refcounting, and a custom RFC 8259 JSON parser/serializer.
+  - **Media, Video & Audio SIMD:** `video_io`, `audio_io` (SIMD mixing and clamping), `obs_audio_controls` (SIMD peak/RMS + faders), `format_conversion` (`NV12` / `I420` / `UYVX`), `video_frame`, `video_matrices`, `video_fourcc`, `nal` (SWAR), `avc`, `hevc`, `av1`.
+  - **Runtime & Math:** `signal`, `proc`, `calldata`, `task`, `profiler`, `crc32`, `bitstream`, `array_serializer`, `file_serializer`, `buffered_file_serializer`, `math`.
+- **NVENC Startup Cache (`plugins/obs-nvenc/nvenc-helpers.c`):**
+  - Caches `obs-nvenc-test.exe` capability probe results inside `nvenc_caps_cache.ini`, keyed by `nvEncodeAPI64.dll` and `obs-nvenc-test.exe` file size and `LastWriteTime` (cutting warm `nvenc_check` time from ~180 ms down to `< 1 ms`).
+- **Trimmed Modules & Compiler Flags:**
+  - Disables embedded Chromium/CEF (`ENABLE_BROWSER=OFF`), WebSocket, WebRTC, VST, VLC, Scripting, and unused locale `.ini` files (keeping `en-US` and `ru-RU`).
+  - Enables `/GL`, `/LTCG`, `/Gw` (`cmake/windows/compilerconfig.cmake`), AVX2, and MSVC Profile-Guided Optimization (PGO).
+- **Branding & Themes:**
+  - Uses stock OBS default theme (`com.obsproject.Yami.Original`) paired with a custom OBS-Rust icon (`frontend/cmake/windows/*.ico`, `frontend/forms/images/obs.png`).
+  - Includes an experimental **Liquid Glass** theme draft in `frontend/data/themes/Yami_LiquidGlass.ovt`.
+
+### Building from Source & Testing (Windows x64)
+
+#### Prerequisites
+- Windows 10/11 (x64)
+- Visual Studio 2022/2026 Build Tools (Desktop C++ workload + Windows SDK)
+- CMake, Rust (`rustup` / `cargo` with `x86_64-pc-windows-msvc` toolchain)
+- Prebuilt OBS dependencies (`obs-deps` and `obs-deps-qt6` under `.deps/`)
+
+#### Run Rust Core Unit Tests (`47` tests)
+
+```powershell
+cargo test --manifest-path .\rust\Cargo.toml --all-targets
+```
+
+#### Configure & Build `Release`
+
+```powershell
+cmake -S . -B build_x64 -G "Visual Studio 18 2026" -A x64 `
+  -DENABLE_BROWSER=OFF `
+  -DENABLE_WEBSOCKET=OFF `
+  -DENABLE_WEBRTC=OFF `
+  -DENABLE_VST=OFF `
+  -DENABLE_VLC=OFF `
+  -DENABLE_SCRIPTING=OFF `
+  -DENABLE_AJA=OFF `
+  -DENABLE_DECKLINK=OFF `
+  -DENABLE_QSV11=OFF
+
+cmake --build build_x64 --config Release --parallel
+```
+
+---
 
 ## License
 
