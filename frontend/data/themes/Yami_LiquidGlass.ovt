@@ -95,7 +95,7 @@
  * ------------------------------------------------------------------------- */
 
 QMainWindow {
-    background-color: rgba(10, 11, 14, 150);
+    background-color: rgba(14, 16, 22, 92);
 }
 
 QDialog {
@@ -114,8 +114,8 @@ QMainWindow::separator:hover {
 }
 
 QMenuBar {
-    background-color: rgba(10, 11, 14, 120);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+    background-color: rgba(16, 18, 24, 88);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
     padding: 2px 6px;
 }
 
@@ -169,16 +169,16 @@ QDockWidget {
 QDockWidget::title {
     background: qlineargradient(
         x1: 0, y1: 0, x2: 0, y2: 1,
-        stop: 0 rgba(255, 255, 255, 0.12),
-        stop: 1 rgba(255, 255, 255, 0.04)
+        stop: 0 rgba(255, 255, 255, 0.18),
+        stop: 1 rgba(42, 44, 49, 0.28)
     );
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-top: 1px solid rgba(255, 255, 255, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    border-top: 1px solid rgba(255, 255, 255, 0.42);
     border-bottom: none;
     border-top-left-radius: 14px;
     border-top-right-radius: 14px;
     padding: 6px 12px;
-    color: #F4F4F5;
+    color: #F5F5F7;
     font-weight: 600;
 }
 
@@ -189,11 +189,12 @@ QWidget#transitionsDockContents,
 QWidget#controlsDockContents {
     background: qlineargradient(
         x1: 0, y1: 0, x2: 0, y2: 1,
-        stop: 0 rgba(255, 255, 255, 0.06),
-        stop: 1 rgba(16, 17, 21, 0.42)
+        stop: 0 rgba(42, 44, 49, 0.36),
+        stop: 1 rgba(28, 29, 33, 0.28)
     );
-    border: 1px solid rgba(255, 255, 255, 0.13);
-    border-top: 1px solid rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-top: 1px solid rgba(255, 255, 255, 0.30);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.24);
     border-bottom-left-radius: 14px;
     border-bottom-right-radius: 14px;
 }
@@ -201,11 +202,12 @@ QWidget#controlsDockContents {
 #contextContainer {
     background: qlineargradient(
         x1: 0, y1: 0, x2: 0, y2: 1,
-        stop: 0 rgba(255, 255, 255, 0.08),
-        stop: 1 rgba(16, 17, 21, 0.48)
+        stop: 0 rgba(42, 44, 49, 0.38),
+        stop: 1 rgba(28, 29, 33, 0.28)
     );
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-top: 1px solid rgba(255, 255, 255, 0.26);
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    border-top: 1px solid rgba(255, 255, 255, 0.36);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.24);
     border-radius: 14px;
 }
 
@@ -234,11 +236,11 @@ QListWidget,
 QListView,
 QTreeView,
 QAbstractItemView {
-    background-color: rgba(8, 9, 12, 0.34);
-    alternate-background-color: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.10);
+    background-color: rgba(12, 14, 18, 0.24);
+    alternate-background-color: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.13);
     border-radius: 11px;
-    color: #F4F4F5;
+    color: #F5F5F7;
     padding: 4px;
 }
 
@@ -274,18 +276,19 @@ QListView::item:selected {
  * ------------------------------------------------------------------------- */
 
 QPushButton {
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    border-top: 1px solid rgba(255, 255, 255, 0.40);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-top: 1px solid rgba(255, 255, 255, 0.52);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.24);
     border-radius: 13px;
     padding: 5px 14px;
     color: #FFFFFF;
     font-weight: 600;
     background: qlineargradient(
         x1: 0, y1: 0, x2: 0, y2: 1,
-        stop: 0 rgba(255, 255, 255, 0.17),
-        stop: 0.45 rgba(255, 255, 255, 0.08),
-        stop: 1 rgba(255, 255, 255, 0.11)
+        stop: 0 rgba(255, 255, 255, 0.24),
+        stop: 0.42 rgba(255, 255, 255, 0.08),
+        stop: 0.85 rgba(255, 255, 255, 0.06),
+        stop: 1 rgba(255, 255, 255, 0.16)
     );
 }
 
@@ -585,8 +588,8 @@ QScrollBar::handle:pressed {
 }
 
 QStatusBar {
-    background-color: rgba(10, 11, 14, 140);
-    border-top: 1px solid rgba(255, 255, 255, 0.09);
+    background-color: rgba(14, 16, 22, 95);
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
 }
 
 VolumeControl,
